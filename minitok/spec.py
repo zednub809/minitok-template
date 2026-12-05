@@ -74,3 +74,13 @@ def load_spec(source: str | Path) -> TokenSpec:
     """
     # TODO(PART A1): implement
     raise NotImplementedError("load_spec is not implemented yet (Part A1)")
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  

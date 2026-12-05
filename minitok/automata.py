@@ -45,7 +45,23 @@ class NFA:
         """True iff this NFA accepts string s (on-the-fly subset simulation
         with epsilon closures). Must handle epsilon cycles."""
         # TODO(PART A2/A3): implement
-        raise NotImplementedError("NFA.simulate is not implemented yet")
+        #raise NotImplementedError("NFA.simulate is not implemented yet")
+    
+    ################  A2 part implementing here:       ##################
+        nowstate = eps_closure(self, {self.start}) #state nfa could be in right now. 
+        for chara in s : #chara is input symbol
+            afterstate: set[int]= set() # state reached after transition through chara 
+            for stateq in nowstate : # stateq = state being checked
+                afterstate |=self.transitions.get(stateq,{}).get(chara,set())
+                
+            nowstate= eps_closure(self, afterstate)
+            if not nowstate: # no paths aliv, reject. 
+                return False
+        return bool (nowstate & self.accepts)
+    ################################################################
+    
+    
+    
 
 
 @dataclass
@@ -73,8 +89,22 @@ class Token:
 def eps_closure(nfa: NFA, states: set[int]) -> set[int]:
     """Epsilon closure of a set of NFA states."""
     # TODO(PART A2/A3): implement
-    raise NotImplementedError("eps_closure is not implemented yet")
-
+    #raise NotImplementedError("eps_closure is not implemented yet")
+    
+    
+    ######### doing A2 #######################################
+    unvisited= list(states)
+    reached= set(states)
+    
+    while unvisited:
+        stateq= unvisited.pop()
+        for stateR in nfa.transitions.get(stateq,{}).get(EPS,set()): 
+            #stateR is stte reached from stateq by an E-edge
+            if stateR not in reached:
+                reached.add(stateR)
+                unvisited.append(stateR)
+    return set(reached) 
+#########################################################################
 
 def determinize(nfa: NFA, label_of: dict[int, str], priority: list[str]) -> DFA:
     """Subset construction (Sipser §1.2) producing a tokenizer DFA.
