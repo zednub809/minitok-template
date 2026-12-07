@@ -33,6 +33,7 @@ and discarded by the scanner instead of being emitted.
 from __future__ import annotations
 
 import json
+import re
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -57,6 +58,86 @@ class TokenSpec:
         return [t.name for t in self.tokens]
 
 
+_SHORTHANDS = {"letter", "digit"}
+_SHORTHAND_RE = re.compile(r"<([A-Za-z_]+)>")
+
+
+class _Parser:
+    """Validation-only parser. AST: ("lit",) | ("class",) | ("union", [..])
+    | ("cat", [..]) | ("plus", node)."""
+
+    def __init__(self, text: str, token_name: str):
+        self.s, self.i, self.name = text, 0, token_name
+
+    def err(self, msg: str) -> SpecError:
+        return SpecError(f"token {self.name!r}: {msg} (regex {self.s!r}, position {self.i})")
+
+    def parse(self):
+        node = self.union()
+        if self.i < len(self.s):
+            raise self.err("unbalanced parentheses: unexpected ')'")
+        return node
+
+    def union(self):
+        branches = [self.concat()]
+        while self.i < len(self.s) and self.s[self.i] == "|":
+            self.i += 1
+            branches.append(self.concat())
+        return branches[0] if len(branches) == 1 else ("union", branches)
+
+    def concat(self):
+        parts = []
+        while self.i < len(self.s) and self.s[self.i] not in "|)":
+            parts.append(self.repeat())
+        if not parts:
+            raise self.err("empty expression (empty branch or empty group)")
+        return parts[0] if len(parts) == 1 else ("cat", parts)
+
+    def repeat(self):
+        node = self.atom()
+        while self.i < len(self.s) and self.s[self.i] == "*":
+            self.i += 1
+            node = ("plus", node)
+        return node
+
+    def atom(self):
+        c = self.s[self.i]
+        if c == "(":
+            self.i += 1
+            node = self.union()
+            if self.i >= len(self.s) or self.s[self.i] != ")":
+                raise self.err("unbalanced parentheses: missing ')'")
+            self.i += 1
+            return node
+        if c == "*":
+            raise self.err("'*' has nothing to repeat")
+        if c == "\\":
+            if self.i + 1 >= len(self.s):
+                raise self.err("dangling backslash at end of regex")
+            self.i += 2
+            return ("lit",)
+        if c == "<":
+            m = _SHORTHAND_RE.match(self.s, self.i)
+            if m:
+                if m.group(1) not in _SHORTHANDS:
+                    raise self.err(f"unknown shorthand class <{m.group(1)}>")
+                self.i = m.end()
+                return ("class",)
+        self.i += 1
+        return ("lit",)
+
+
+def _nullable(node) -> bool:
+    kind = node[0]
+    if kind in ("lit", "class"):
+        return False
+    if kind == "union":
+        return any(_nullable(n) for n in node[1])
+    if kind == "cat":
+        return all(_nullable(n) for n in node[1])
+    return _nullable(node[1])  # plus
+
+
 def load_spec(source: str | Path) -> TokenSpec:
     """Load and validate a token specification from a JSON file path or a
     JSON string.
@@ -72,10 +153,54 @@ def load_spec(source: str | Path) -> TokenSpec:
     Returns a TokenSpec preserving the declared order (order defines
     priority for maximal-munch tie-breaking: earlier = higher priority).
     """
-    # TODO(PART A1): implement
-    raise NotImplementedError("load_spec is not implemented yet (Part A1)")
-  
-  
+    if isinstance(source, Path):
+        try:
+            text = source.read_text(encoding="utf-8")
+        except OSError as e:
+            raise SpecError(f"cannot read spec file {str(source)!r}: {e}") from e
+    else:
+        text = source
+        if not text.lstrip().startswith(("{", "[")):
+            try:
+                p = Path(text)
+                if p.is_file():
+                    text = p.read_text(encoding="utf-8")
+            except (OSError, ValueError):
+                pass
+
+    try:
+        data = json.loads(text)
+    except json.JSONDecodeError as e:
+        raise SpecError(f"malformed JSON: {e}") from e
+
+    if not isinstance(data, dict):
+        raise SpecError("spec must be a JSON object with a 'tokens' list")
+    toks = data.get("tokens")
+    if not isinstance(toks, list) or not toks:
+        raise SpecError("'tokens' must be a non-empty list")
+
+    spec, seen = TokenSpec(), set()
+    for idx, t in enumerate(toks):
+        if not isinstance(t, dict):
+            raise SpecError(f"tokens[{idx}] must be an object")
+        name = t.get("name")
+        if not isinstance(name, str) or not name:
+            raise SpecError(f"tokens[{idx}]: 'name' must be a non-empty string")
+        if name in seen:
+            raise SpecError(f"duplicate token name {name!r}")
+        seen.add(name)
+        regex = t.get("regex")
+        if not isinstance(regex, str):
+            raise SpecError(f"token {name!r}: 'regex' must be a string")
+        if regex == "":
+            raise SpecError(f"token {name!r}: regex is empty")
+        skip = t.get("skip", False)
+        if not isinstance(skip, bool):
+            raise SpecError(f"token {name!r}: 'skip' must be true or false")
+        if _nullable(_Parser(regex, name).parse()):
+            raise SpecError(f"token {name!r}: regex {regex!r} can match the empty string")
+        spec.tokens.append(TokenClass(name=name, regex=regex, skip=skip))
+    return spec
   
   
   
