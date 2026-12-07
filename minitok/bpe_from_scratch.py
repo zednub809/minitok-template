@@ -21,17 +21,42 @@ Autograded by tests/test_bpe_bonus.py. Keep the exact signatures above.
 
 from __future__ import annotations
 
+from collections import Counter
+
+
+def _merge_once(tokens: list[str], pair: tuple[str, str]) -> list[str]:
+    a, b = pair
+    out: list[str] = []
+    i = 0
+    while i < len(tokens):
+        if i + 1 < len(tokens) and tokens[i] == a and tokens[i + 1] == b:
+            out.append(a + b)
+            i += 2
+        else:
+            out.append(tokens[i])
+            i += 1
+    return out
+
 
 def train_bpe(corpus: str, num_merges: int) -> list[tuple[str, str]]:
-    # TODO(BONUS): implement
-    raise NotImplementedError("train_bpe is not implemented yet (bonus)")
+    tokens = list(corpus)
+    merges: list[tuple[str, str]] = []
+    for _ in range(max(0, num_merges)):
+        counts = Counter(zip(tokens, tokens[1:]))
+        if not counts:
+            break
+        best = min(counts, key=lambda p: (-counts[p], p))  # most frequent, then lexicographic
+        merges.append(best)
+        tokens = _merge_once(tokens, best)
+    return merges
 
 
 def encode(text: str, merges: list[tuple[str, str]]) -> list[str]:
-    # TODO(BONUS): implement
-    raise NotImplementedError("encode is not implemented yet (bonus)")
+    tokens = list(text)
+    for pair in merges:
+        tokens = _merge_once(tokens, pair)
+    return tokens
 
 
 def decode(tokens: list[str]) -> str:
-    # TODO(BONUS): implement
-    raise NotImplementedError("decode is not implemented yet (bonus)")
+    return "".join(tokens)
