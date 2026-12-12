@@ -18,4 +18,4 @@ report sections). The shares must sum to 100%.
 | Member | Main contributions | Approx. share |
 |---|---|---|
 | Zainab Arshad | <!-- e.g. A1 spec loader, A2 regex parser, CLI, report §comparison --> | <!-- % --> |
-| Yousif ABuHassan | <!-- e.g. A3 determinization, A4 scanner, examples, report §theory --> | <!-- % --> |
+| Yousif ABuHassan | <A1, A2| <!-- % --> |
