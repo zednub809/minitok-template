@@ -1,0 +1,37 @@
+PI = 3.14159
+
+def walk_circle_distance(diameter):
+    return PI * diameter
+
+def steps_needed(distance, step_length):
+    return distance / step_length
+
+lap = walk_circle_distance(250.0)
+steps = steps_needed(lap, 0.75)
+laps_for_a_million_steps = 1000000 / steps
+print("one lap in metres:", lap)
+print("steps per lap:", steps)
+print("laps for a million steps:", laps_for_a_million_steps)
+
+The literature of walking as well as actual walking must ultimately contend with the 
+fundamental boredom of the practice. 
+A frequent element of everyday life, the actual experience of boredom seems to be something humans 
+want to push off, to eliminate completely if possible (hence the very notion of entertainment), 
+so it is puzzling that a segment of the population—trekkers—seem to put themselves willingly in 
+boring situations. 
+Looking to philosophy for some guidance, we can turn to Martin Heidegger‘s Fundamental Concepts of Metaphysics.
+It’s a strange book, as it seems to be two separate paths. 
+The first is a long discussion of boredom as the fundamental attunement of the 20th century, 
+and second half contains his famous but problematic assertion that the stone is worldless, 
+the animal poor-in-world, while the human worlds. 
+The second half of the book has long been a fundamental text for people working in animal studies 
+and in 21st-century environmental studies in general, but first half has remained, at least for me, a puzzle.
+
+a quintessential example of walking would be was when i dared 😀 to walk several laps 
+of a garden my very litigious uncle owned.
+I was not meant to be there, nor was my presence welcomed and yet i was 🕶.
+i had steadfastly finished some 30 laps of the garden that was shaped like the circle edge of  a cup with its bushes and plants and trees
+and all that would dare teeter out of bounds, trimmed to perfection 👌 in so much that it mimicked the cut of the edges 
+of a round cup. the diameter of said garden was as i eyeballed it to be perhaps 40.839 mteres, 
+but as i rounded the garden i thought it to be 100000, as the trepidation of being caught loitering here 
+buzzed in the back of my skull. 

@@ -1,0 +1,13 @@
+{
+  "tokens": [
+    {"name": "WS",      "regex": "( |\t|\n)*",                              "skip": true},
+    {"name": "COMMENT", "regex": "#( |\t|<letter>|<digit>|_|.|-|,|:)*",     "skip": true},
+    {"name": "FLOAT",   "regex": "<digit>*.<digit>*",                       "skip": false},
+    {"name": "INT",     "regex": "<digit>*",                                "skip": false},
+    {"name": "IDENT",   "regex": "<letter>|(<letter>|_)(<letter>|<digit>|_)*", "skip": false},
+    {"name": "STRING",  "regex": "\"( |<letter>|<digit>|_|:|,|.)*\"",       "skip": false},
+    {"name": "OP",      "regex": "==|=|\\+|\\-|\\*|/",                      "skip": false},
+    {"name": "PUNCT",   "regex": "\\(|\\)|[|]|,|:|.|;|'|—|‘|’",                   "skip": false},
+    {"name": "EMOJI",   "regex": "😀|👌|🕶|🕶\ufe0f",                               "skip": false}
+  ]
+}
